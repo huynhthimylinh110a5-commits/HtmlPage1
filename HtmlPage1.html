@@ -1,0 +1,634 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI Tâm Sự — Mori HTML Demo</title>
+    <meta name="description" content="Demo VNPSY-style: AI tâm sự (client-side) - HTML single file" />
+    <style>
+        /* --- Mori-like minimal CSS --- */
+        :root {
+            --bg: #fbfdff;
+            --card: #fff;
+            --muted: #6b7280;
+            --primary: #5b7cff;
+            --accent: #ffe8a1;
+            --danger: #ff6b6b;
+            --glass: rgba(255,255,255,0.6);
+            --radius: 14px;
+            --shadow: 0 6px 18px rgba(15,23,42,0.08);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #0f172a;
+            line-height: 1.45
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 20px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg,var(--primary),#7fc0ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: var(--shadow)
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer
+        }
+
+            .btn.primary {
+                background: var(--primary);
+                color: white;
+                border-color: transparent;
+                box-shadow: 0 6px 18px rgba(91,124,255,0.14)
+            }
+
+            .btn.ghost {
+                background: transparent;
+                border: 1px solid rgba(15,23,42,0.06)
+            }
+
+        .grid {
+            display: grid;
+            gap: 16px
+        }
+
+        .two-col {
+            grid-template-columns: 320px 1fr
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted)
+        }
+        /* Chat */
+        .chat-window {
+            height: 420px;
+            overflow: auto;
+            padding: 12px;
+            border-radius: 12px;
+            background: linear-gradient(180deg,#fbfdff,#f5f8ff)
+        }
+
+        .msg {
+            display: flex;
+            margin: 8px 0
+        }
+
+            .msg.user {
+                justify-content: flex-end
+            }
+
+        .bubble {
+            max-width: 78%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #eef2ff
+        }
+
+            .bubble.user {
+                background: linear-gradient(90deg,var(--primary),#7fc0ff);
+                color: white
+            }
+
+        textarea {
+            width: 100%;
+            min-height: 70px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(15,23,42,0.06);
+            resize: vertical
+        }
+
+        .pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px
+        }
+
+        .pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(15,23,42,0.06);
+            background: white;
+            cursor: pointer;
+            font-size: 13px
+        }
+
+        .mood-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .mood {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(15,23,42,0.06);
+            cursor: pointer
+        }
+
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .article {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px dashed rgba(15,23,42,0.04)
+        }
+
+        footer {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(15,23,42,0.04);
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .crisis {
+            background: linear-gradient(90deg,#fff4e5,#fffaf0);
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid rgba(255,145,0,0.12);
+            color: #7a4d00
+        }
+        /* responsive */
+        @media(max-width:900px) {
+            .two-col {
+                grid-template-columns: 1fr
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px
+            }
+
+            .nav {
+                flex-wrap: wrap
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <header>
+            <div class="brand">
+                <div class="logo">M</div>
+                <div>
+                    <h1>AI Tâm Sự — Mori Demo</h1>
+                    <div class="muted">Bạn không cô đơn — AI lắng nghe. (Demo client-side)</div>
+                </div>
+            </div>
+            <nav class="nav" id="nav">
+                <button class="btn ghost" data-view="home">Trang chủ</button>
+                <button class="btn ghost" data-view="chat">Chat AI</button>
+                <button class="btn ghost" data-view="journal">Nhật ký</button>
+                <button class="btn ghost" data-view="resources">Thư viện</button>
+                <button class="btn ghost" data-view="contact">Liên hệ</button>
+                <button class="btn primary" id="startChatBtn">Bắt đầu trò chuyện</button>
+            </nav>
+        </header>
+
+        <!-- main -->
+        <main class="grid two-col">
+            <!-- left menu / quick -->
+            <aside>
+                <div class="card" style="display:flex;flex-direction:column;gap:12px">
+                    <div style="display:flex;align-items:center;justify-content:space-between">
+                        <div><strong>Khởi động nhanh</strong><div class="small">Gợi ý để bắt đầu chat</div></div>
+                    </div>
+                    <div class="pills" id="quickPrompts">
+                        <div class="pill">Mình stress vì học/việc</div>
+                        <div class="pill">Mình mất ngủ nhiều ngày</div>
+                        <div class="pill">Mình cảm thấy cô đơn</div>
+                        <div class="pill">Mình muốn thói quen self-care</div>
+                    </div>
+                    <div>
+                        <strong>Ngữ cảnh khẩn cấp</strong>
+                        <div class="small">Nếu bạn có ý định tự tử hoặc làm hại bản thân, gọi hỗ trợ ngay.</div>
+                        <div class="crisis" style="margin-top:8px">
+                            <div><strong>Khẩn cấp (VN):</strong></div>
+                            <div class="small">115 (y tế) • 113 (công an) • 111 (bảo vệ trẻ em). Nếu có ý định tự sát: gọi ngay.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="height:14px"></div>
+
+                <div class="card">
+                    <div><strong>Thống kê nhanh</strong></div>
+                    <div class="small" id="stats">Chưa có dữ liệu</div>
+                </div>
+
+                <div style="height:14px"></div>
+
+                <div class="card">
+                    <div><strong>Ngôn ngữ</strong></div>
+                    <div class="small" style="margin-top:8px">
+                        <select id="langSel">
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- right content -->
+            <section id="viewArea">
+                <!-- Home -->
+                <div class="card" data-view="home">
+                    <h2>Chào mừng đến với AI Tâm Sự</h2>
+                    <p class="muted">Demo này mô phỏng VNPSY-style: chat đồng cảm, nhật ký tinh thần, thư viện ngắn. Dữ liệu lưu trên trình duyệt của bạn.</p>
+                    <div style="height:12px"></div>
+                    <div style="display:flex;gap:10px">
+                        <button class="btn primary" data-view-switch="chat">Bắt đầu trò chuyện</button>
+                        <button class="btn ghost" data-view-switch="resources">Xem thư viện</button>
+                    </div>
+                </div>
+
+                <!-- Chat -->
+                <div class="card" data-view="chat" style="display:none">
+                    <h3>Chat với AI</h3>
+                    <div class="small">AI ở đây để lắng nghe. Lưu ý: không thay thế chuyên gia y tế.</div>
+                    <div style="height:10px"></div>
+                    <div class="chat-window" id="chatWindow"></div>
+
+                    <div class="pills" id="quickUnder"></div>
+
+                    <div style="height:10px"></div>
+                    <textarea id="chatInput" placeholder="Viết điều bạn đang nghĩ..."></textarea>
+                    <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+                        <button class="btn primary" id="sendBtn">Gửi</button>
+                        <button class="btn ghost" id="clearChat">Xóa</button>
+                        <div class="small" style="margin-left:auto" id="safetyNote">AI chỉ hỗ trợ.</div>
+                    </div>
+                </div>
+
+                <!-- Journal -->
+                <div class="card" data-view="journal" style="display:none">
+                    <h3>Nhật ký tinh thần</h3>
+                    <div class="small">Ghi nhanh tâm trạng hàng ngày. Lưu ý: dữ liệu chỉ lưu trên trình duyệt.</div>
+                    <div style="height:10px"></div>
+                    <div class="mood-row" id="moodBtns">
+                        <div class="mood" data-mood="happy">😊 Vui</div>
+                        <div class="mood" data-mood="neutral">😐 Bình thường</div>
+                        <div class="mood" data-mood="sad">😢 Buồn</div>
+                        <div class="mood" data-mood="anxious">😰 Lo âu</div>
+                        <div class="mood" data-mood="angry">😠 Cáu</div>
+                    </div>
+                    <div style="height:8px"></div>
+                    <textarea id="journalNote" placeholder="Ghi chú ngắn..."></textarea>
+                    <div style="display:flex;gap:8px;margin-top:8px">
+                        <button class="btn primary" id="addEntry">Thêm</button>
+                        <button class="btn ghost" id="clearJournal">Xóa tất cả</button>
+                    </div>
+                    <div style="height:12px"></div>
+                    <div id="journalList" class="list small"></div>
+                </div>
+
+                <!-- Resources -->
+                <div class="card" data-view="resources" style="display:none">
+                    <h3>Thư viện kiến thức ngắn</h3>
+                    <div class="small">Các bài viết, bài tập thở và tips.</div>
+                    <div style="height:10px"></div>
+                    <div class="article">
+                        <strong>Hiểu về stress</strong>
+                        <div class="small">5 phút • #stress</div>
+                        <ul>
+                            <li>Thở 4-7-8</li>
+                            <li>Viết 3 điều có thể kiểm soát</li>
+                            <li>Nghỉ 5 phút</li>
+                        </ul>
+                    </div>
+
+                    <div style="height:10px"></div>
+
+                    <div class="article">
+                        <strong>CBT cơ bản cho lo âu</strong>
+                        <div class="small">6 phút • #anxiety</div>
+                        <ul>
+                            <li>Nhận diện suy nghĩ tiêu cực</li>
+                            <li>Thử thách bằng chứng</li>
+                            <li>Hành động nhỏ hàng ngày</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="card" data-view="contact" style="display:none">
+                    <h3>Liên hệ & Khẩn cấp</h3>
+                    <div class="small">Nếu bạn hoặc người thân đang trong tình trạng khủng hoảng, gọi ngay lực lượng khẩn cấp.</div>
+                    <div style="height:10px"></div>
+                    <div class="crisis">
+                        <strong>Gọi ngay khi khẩn cấp:</strong>
+                        <div class="small">115 • 113 • 111 (VN). Nếu có ý định tự tử, xin gọi ngay hỗ trợ y tế.</div>
+                    </div>
+                    <div style="height:12px"></div>
+                    <div class="small">Email (demo): support@example.com</div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            © <span id="year"></span> AI Tâm Sự — Demo. Không thay thế chuyên gia y tế.
+        </footer>
+    </div>
+
+    <script>
+    // --- Basic app wiring (client-side demo) ---
+    const navButtons = document.querySelectorAll('#nav .btn, [data-view-switch]');
+    const views = document.querySelectorAll('[data-view]');
+    const viewArea = document.getElementById('viewArea');
+    const startChatBtn = document.getElementById('startChatBtn');
+    const langSel = document.getElementById('langSel');
+    const yearEl = document.getElementById('year');
+    yearEl.textContent = new Date().getFullYear();
+
+    function showView(name){
+      views.forEach(v => v.style.display = v.dataset.view === name ? '' : 'none');
+      // highlight nav
+      navButtons.forEach(b => {
+        if(b.dataset.view === name) b.classList.add('primary'); else b.classList.remove('primary');
+      });
+      // persist
+      localStorage.setItem('mori_view', name);
+    }
+
+    // init nav
+    document.querySelectorAll('[data-view]').forEach(node => node.style.display = 'none');
+    navButtons.forEach(b => {
+      const v = b.dataset.view;
+      if(v) b.addEventListener('click', () => showView(v));
+      if(b.dataset.viewSwitch) b.addEventListener('click', () => showView(b.dataset.viewSwitch));
+    });
+    startChatBtn.addEventListener('click', () => showView('chat'));
+
+    // restore view
+    const savedView = localStorage.getItem('mori_view') || 'home';
+    showView(savedView);
+
+    // Quick prompts copy to chat area
+    const quickUnder = document.getElementById('quickUnder');
+    document.querySelectorAll('#quickPrompts .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.getElementById('chatInput').value = p.textContent;
+        showView('chat');
+      });
+    });
+
+    // Chat logic (fake AI)
+    const chatWindow = document.getElementById('chatWindow');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatInput = document.getElementById('chatInput');
+    const clearChat = document.getElementById('clearChat');
+    const CRISIS_REGEX = /(tự\s*tử|muốn\s*chết|kết\s*liễu|tự\s*hại|suicide|kill\s*myself)/i;
+
+    function loadChat(){
+      const h = JSON.parse(localStorage.getItem('mori_chat')||'[]');
+      chatWindow.innerHTML = '';
+      h.forEach(m => appendMsg(m.role, m.text));
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    function saveChat(history){
+      localStorage.setItem('mori_chat', JSON.stringify(history));
+    }
+    function getHistory(){
+      return JSON.parse(localStorage.getItem('mori_chat')||'[]');
+    }
+    function appendMsg(role, text){
+      const el = document.createElement('div');
+      el.className = 'msg ' + (role==='user'?'user':'');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + (role==='user'?'user':'');
+      bubble.textContent = text;
+      el.appendChild(bubble);
+      chatWindow.appendChild(el);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function aiRespond(userText){
+      // crisis check
+      if(CRISIS_REGEX.test(userText)){
+        const crisisMsg = (langSel.value==='vi')
+          ? 'Bạn quan trọng — nếu bạn có ý định làm hại bản thân, hãy gọi hỗ trợ ngay. Số khẩn cấp: 115 / 113. Mình vẫn ở đây để lắng nghe.'
+          : 'You matter — if you are thinking of harming yourself please call emergency services now. I am here to listen.';
+        return crisisMsg;
+      }
+      // reflection + suggestion
+      const reflections = {
+        vi: [
+          'Mình nghe bạn nói: ',
+          'Cảm ơn bạn đã chia sẻ. Nghe có vẻ: ',
+          'Điều đó không dễ — mình ở đây cùng bạn. '
+        ],
+        en: [
+          'I hear you: ',
+          'Thanks for sharing. It sounds like: ',
+          'That can be tough — I am here with you. '
+        ]
+      };
+      const suggestions = {
+        vi: ['Bạn thử hít thở 4-7-8 trong vài phút nhé.', 'Viết ra 3 điều bạn kiểm soát được hôm nay.', 'Nghỉ 5 phút, đi bộ nhẹ.'],
+        en: ['Try 4-7-8 breathing for a few minutes.', 'Write 3 things you can control today.', 'Take a 5-minute walk and breathe.']
+      };
+      const r = reflections[langSel.value][Math.floor(Math.random()*reflections[langSel.value].length)];
+      const s = suggestions[langSel.value][Math.floor(Math.random()*3)];
+      return r + '"' + userText + '". ' + s;
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const text = chatInput.value.trim();
+      if(!text) return;
+      appendMsg('user', text);
+      const hist = getHistory();
+      hist.push({role:'user', text, ts: Date.now()});
+      saveChat(hist);
+      chatInput.value = '';
+      // simulate typing...
+      appendMsg('ai', '...'); // placeholder
+      setTimeout(() => {
+        // remove last placeholder
+        const list = chatWindow.querySelectorAll('.msg');
+        const last = list[list.length-1];
+        if(last) last.remove();
+        const ai = aiRespond(text);
+        appendMsg('ai', ai);
+        hist.push({role:'assistant', text: ai, ts: Date.now()});
+        saveChat(hist);
+        updateStats();
+      }, 600 + Math.random()*800);
+    });
+
+    clearChat.addEventListener('click', () => {
+      if(confirm('Xóa lịch sử chat?')) {
+        localStorage.removeItem('mori_chat');
+        loadChat();
+      }
+    });
+
+    // journal
+    const moodBtns = document.getElementById('moodBtns');
+    const journalNote = document.getElementById('journalNote');
+    const addEntryBtn = document.getElementById('addEntry');
+    const journalList = document.getElementById('journalList');
+
+    function loadJournal(){
+      const list = JSON.parse(localStorage.getItem('mori_journal')||'[]');
+      journalList.innerHTML = '';
+      if(list.length===0) journalList.innerHTML = '<div class="small">Chưa có ghi chú nào.</div>';
+      list.forEach(it => {
+        const d = document.createElement('div');
+        d.className = 'article';
+        d.innerHTML = '<div style="display:flex;justify-content:space-between"><strong>'+it.moodLabel+'</strong><div class="small">'+new Date(it.date).toLocaleString()+'</div></div><div class="small" style="margin-top:6px">'+(it.note||'')+'</div>';
+        journalList.appendChild(d);
+      });
+      updateStats();
+    }
+
+    function updateStats(){
+      const stats = document.getElementById('stats');
+      const journal = JSON.parse(localStorage.getItem('mori_journal')||'[]');
+      const chat = JSON.parse(localStorage.getItem('mori_chat')||'[]');
+      let moodSummary = 'Chưa có dữ liệu';
+      if(journal.length){
+        const cnt = {};
+        journal.forEach(j => cnt[j.mood] = (cnt[j.mood]||0)+1);
+        moodSummary = Object.entries(cnt).map(([k,v]) => k+':'+v).join(' • ');
+      }
+      stats.textContent = `Nhật ký: ${journal.length} • Chat: ${chat.length} • ${moodSummary}`;
+    }
+
+    moodBtns.addEventListener('click', (e) => {
+      const target = e.target.closest('.mood');
+      if(!target) return;
+      moodBtns.querySelectorAll('.mood').forEach(n=>n.style.boxShadow='none');
+      target.style.boxShadow = 'inset 0 0 0 2px rgba(91,124,255,0.12)';
+      target.dataset.selected = '1';
+      moodBtns.dataset.current = target.dataset.mood;
+    });
+
+    addEntryBtn.addEventListener('click', () => {
+      const mood = moodBtns.dataset.current||'neutral';
+      const note = journalNote.value.trim();
+      const list = JSON.parse(localStorage.getItem('mori_journal')||'[]');
+      list.unshift({mood, moodLabel: labelForMood(mood), note, date: new Date().toISOString()});
+      localStorage.setItem('mori_journal', JSON.stringify(list));
+      journalNote.value = '';
+      loadJournal();
+    });
+
+    function labelForMood(m){
+      return ({happy:'Vui', neutral:'Bình thường', sad:'Buồn', anxious:'Lo âu', angry:'Cáu'})[m]||m;
+    }
+
+    document.getElementById('clearJournal').addEventListener('click', ()=> {
+      if(confirm('Xóa hết nhật ký?')) {
+        localStorage.removeItem('mori_journal');
+        loadJournal();
+      }
+    });
+
+    // small init
+    loadChat();
+    loadJournal();
+    updateStats();
+
+    // persist lang
+    langSel.value = localStorage.getItem('mori_lang')||'vi';
+    langSel.addEventListener('change', () => {
+      localStorage.setItem('mori_lang', langSel.value);
+      // simple: change placeholder language
+      chatInput.placeholder = (langSel.value==='vi') ? 'Viết điều bạn đang nghĩ...' : 'Write what is on your mind...';
+    });
+
+    // populate quickUnder in chat area
+    const quickUnderNode = document.getElementById('quickUnder');
+    document.querySelectorAll('#quickPrompts .pill').forEach(p => {
+      const btn = document.createElement('div');
+      btn.className='pill';
+      btn.textContent = p.textContent;
+      btn.addEventListener('click', ()=> { document.getElementById('chatInput').value = p.textContent; });
+      quickUnderNode.appendChild(btn);
+    });
+
+    // allow Enter to send (Shift+Enter newline)
+    chatInput.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' && !e.shiftKey){
+        e.preventDefault(); sendBtn.click();
+      }
+    });
+
+    // keyboard quick: Ctrl+K to focus chat input
+    document.addEventListener('keydown',(e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+        e.preventDefault(); showView('chat'); chatInput.focus();
+      }
+    });
+    </script>
+</body>
+</html>
